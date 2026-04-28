@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImpactBridge — AI-Powered Volunteer Coordination</title>
+  <meta name="description" content="ImpactBridge uses Google Gemini AI to intelligently match volunteers with community needs, maximizing social impact through smart resource allocation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌉</text></svg>" />
+</head>
+<body>
+  <!-- Splash / Loading Screen -->
+  <div id="splash-screen" class="splash">
+    <div class="splash-content">
+      <div class="splash-logo">🌉</div>
+      <h1 class="splash-title">ImpactBridge</h1>
+      <p class="splash-subtitle">AI-Powered Volunteer Coordination</p>
+      <div class="splash-loader"><div class="loader-bar"></div></div>
+    </div>
+  </div>
+
+  <!-- API Key Modal -->
+  <div id="api-modal" class="modal hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h2><i class="fas fa-key"></i> Gemini API Setup</h2>
+      </div>
+      <div class="modal-body">
+        <p>Enter your Google Gemini API key to enable AI features. Get a free key from <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a>.</p>
+        <div class="input-group">
+          <input type="password" id="api-key-input" placeholder="Enter your Gemini API key..." />
+          <button id="toggle-key-visibility" class="btn-icon"><i class="fas fa-eye"></i></button>
+        </div>
+        <div class="modal-actions">
+          <button id="save-api-key" class="btn btn-primary"><i class="fas fa-check"></i> Connect Gemini</button>
+          <button id="skip-api-key" class="btn btn-ghost">Use Demo Mode</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Layout -->
+  <div id="app" class="app-layout hidden">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">🌉</span>
+          <span class="logo-text">ImpactBridge</span>
+        </div>
+        <button id="sidebar-toggle" class="btn-icon sidebar-toggle-btn"><i class="fas fa-bars"></i></button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+          <i class="fas fa-chart-line"></i><span>Dashboard</span>
+        </a>
+        <a href="#needs" class="nav-item" data-page="needs" id="nav-needs">
+          <i class="fas fa-hand-holding-heart"></i><span>Community Needs</span>
+        </a>
+        <a href="#volunteers" class="nav-item" data-page="volunteers" id="nav-volunteers">
+          <i class="fas fa-users"></i><span>Volunteers</span>
+        </a>
+        <a href="#matching" class="nav-item" data-page="matching" id="nav-matching">
+          <i class="fas fa-brain"></i><span>AI Matching</span>
+        </a>
+        <a href="#ai-chat" class="nav-item" data-page="ai-chat" id="nav-ai-chat">
+          <i class="fas fa-robot"></i><span>AI Command Center</span>
+        </a>
+        <a href="#impact" class="nav-item" data-page="impact" id="nav-impact">
+          <i class="fas fa-globe"></i><span>Impact Analytics</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="ai-status">
+          <div class="status-dot" id="ai-status-dot"></div>
+          <span id="ai-status-text">Demo Mode</span>
+        </div>
+        <button id="settings-btn" class="btn-icon" title="API Settings"><i class="fas fa-cog"></i></button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="btn-icon mobile-only"><i class="fas fa-bars"></i></button>
+          <h1 id="page-title" class="page-title">Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" id="global-search" placeholder="Search needs, volunteers..." />
+          </div>
+          <div class="topbar-actions">
+            <button class="btn-icon notification-btn" id="notification-btn">
+              <i class="fas fa-bell"></i>
+              <span class="notification-badge">3</span>
+            </button>
+            <div class="user-avatar" id="user-avatar">
+              <span>M</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Container -->
+      <div class="page-container">
+
+        <!-- ========== DASHBOARD PAGE ========== -->
+        <section id="page-dashboard" class="page active">
+          <div class="stats-grid">
+            <div class="stat-card glass-card" id="stat-needs">
+              <div class="stat-icon needs-icon"><i class="fas fa-hand-holding-heart"></i></div>
+              <div class="stat-info">
+                <h3 class="stat-number" data-count="247">0</h3>
+                <p class="stat-label">Active Needs</p>
+                <span class="stat-trend up"><i class="fas fa-arrow-up"></i> 12% this week</span>
+              </div>
+            </div>
+            <div class="stat-card glass-card" id="stat-volunteers">
+              <div class="stat-icon volunteers-icon"><i class="fas fa-users"></i></div>
+              <div class="stat-info">
+                <h3 class="stat-number" data-count="1832">0</h3>
+                <p class="stat-label">Active Volunteers</p>
+                <span class="stat-trend up"><i class="fas fa-arrow-up"></i> 8% this week</span>
+              </div>
+            </div>
+            <div class="stat-card glass-card" id="stat-matches">
+              <div class="stat-icon matches-icon"><i class="fas fa-link"></i></div>
+              <div class="stat-info">
+                <h3 class="stat-number" data-count="156">0</h3>
+                <p class="stat-label">AI Matches Made</p>
+                <span class="stat-trend up"><i class="fas fa-arrow-up"></i> 23% this week</span>
+              </div>
+            </div>
+            <div class="stat-card glass-card" id="stat-impact">
+              <div class="stat-icon impact-icon"><i class="fas fa-chart-bar"></i></div>
+              <div class="stat-info">
+                <h3 class="stat-number" data-count="89">0</h3>
+                <p class="stat-label">Impact Score</p>
+                <span class="stat-trend up"><i class="fas fa-arrow-up"></i> 5% this week</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Priority Needs -->
+            <div class="dashboard-card glass-card" id="priority-needs-card">
+              <div class="card-header">
+                <h2><i class="fas fa-fire"></i> Priority Needs (AI Ranked)</h2>
+                <button class="btn btn-sm btn-ghost" id="refresh-priorities"><i class="fas fa-sync-alt"></i> Refresh</button>
+              </div>
+              <div class="card-body" id="priority-needs-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Recent Matches -->
+            <div class="dashboard-card glass-card" id="recent-matches-card">
+              <div class="card-header">
+                <h2><i class="fas fa-brain"></i> Recent AI Matches</h2>
+                <button class="btn btn-sm btn-ghost"><i class="fas fa-external-link-alt"></i> View All</button>
+              </div>
+              <div class="card-body" id="recent-matches-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- SDG Progress -->
+            <div class="dashboard-card glass-card full-width" id="sdg-card">
+              <div class="card-header">
+                <h2><i class="fas fa-globe-americas"></i> SDG Alignment Tracker</h2>
+              </div>
+              <div class="card-body">
+                <div class="sdg-grid" id="sdg-grid">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== COMMUNITY NEEDS PAGE ========== -->
+        <section id="page-needs" class="page">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h2>Community Needs</h2>
+              <p>AI-analyzed and prioritized community requirements</p>
+            </div>
+            <button class="btn btn-primary" id="add-need-btn"><i class="fas fa-plus"></i> Report Need</button>
+          </div>
+          <div class="filters-bar glass-card">
+            <div class="filter-chips" id="needs-filters">
+              <button class="chip active" data-filter="all">All</button>
+              <button class="chip" data-filter="food">🍽️ Food</button>
+              <button class="chip" data-filter="shelter">🏠 Shelter</button>
+              <button class="chip" data-filter="education">📚 Education</button>
+              <button class="chip" data-filter="health">🏥 Health</button>
+              <button class="chip" data-filter="environment">🌱 Environment</button>
+            </div>
+            <div class="filter-sort">
+              <select id="needs-sort">
+                <option value="priority">Sort: AI Priority</option>
+                <option value="recent">Sort: Most Recent</option>
+                <option value="urgent">Sort: Most Urgent</option>
+              </select>
+            </div>
+          </div>
+          <div class="needs-grid" id="needs-grid">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Add Need Modal -->
+          <div id="add-need-modal" class="modal hidden">
+            <div class="modal-overlay"></div>
+            <div class="modal-content glass-card">
+              <div class="modal-header">
+                <h2><i class="fas fa-plus-circle"></i> Report Community Need</h2>
+                <button class="btn-icon close-modal"><i class="fas fa-times"></i></button>
+              </div>
+              <div class="modal-body">
+                <form id="add-need-form">
+                  <div class="form-group">
+                    <label for="need-title">Need Title</label>
+                    <input type="text" id="need-title" placeholder="e.g., Food distribution needed in South District" required />
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="need-category">Category</label>
+                      <select id="need-category" required>
+                        <option value="">Select category</option>
+                        <option value="food">🍽️ Food</option>
+                        <option value="shelter">🏠 Shelter</option>
+                        <option value="education">📚 Education</option>
+                        <option value="health">🏥 Health</option>
+                        <option value="environment">🌱 Environment</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="need-urgency">Urgency Level</label>
+                      <select id="need-urgency" required>
+                        <option value="">Select urgency</option>
+                        <option value="critical">🔴 Critical</option>
+                        <option value="high">🟠 High</option>
+                        <option value="medium">🟡 Medium</option>
+                        <option value="low">🟢 Low</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="need-location">Location</label>
+                    <input type="text" id="need-location" placeholder="e.g., South District, Block 7" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="need-description">Description</label>
+                    <textarea id="need-description" rows="3" placeholder="Describe the community need in detail..." required></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label for="need-people">People Affected</label>
+                    <input type="number" id="need-people" placeholder="Estimated number of people" required />
+                  </div>
+                  <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost close-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Submit & AI Analyze</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VOLUNTEERS PAGE ========== -->
+        <section id="page-volunteers" class="page">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h2>Volunteer Network</h2>
+              <p>Manage and discover volunteers across your organization</p>
+            </div>
+            <button class="btn btn-primary" id="add-volunteer-btn"><i class="fas fa-user-plus"></i> Add Volunteer</button>
+          </div>
+          <div class="volunteers-stats glass-card">
+            <div class="vol-stat"><span class="vol-stat-num">1,832</span><span class="vol-stat-label">Total Registered</span></div>
+            <div class="vol-stat"><span class="vol-stat-num">423</span><span class="vol-stat-label">Available Now</span></div>
+            <div class="vol-stat"><span class="vol-stat-num">67</span><span class="vol-stat-label">On Assignment</span></div>
+            <div class="vol-stat"><span class="vol-stat-num">94%</span><span class="vol-stat-label">Satisfaction Rate</span></div>
+          </div>
+          <div class="volunteers-grid" id="volunteers-grid">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Add Volunteer Modal -->
+          <div id="add-volunteer-modal" class="modal hidden">
+            <div class="modal-overlay"></div>
+            <div class="modal-content glass-card">
+              <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> Register Volunteer</h2>
+                <button class="btn-icon close-modal"><i class="fas fa-times"></i></button>
+              </div>
+              <div class="modal-body">
+                <form id="add-volunteer-form">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="vol-name">Full Name</label>
+                      <input type="text" id="vol-name" placeholder="John Doe" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="vol-email">Email</label>
+                      <input type="email" id="vol-email" placeholder="john@example.com" required />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="vol-skills">Skills (comma separated)</label>
+                    <input type="text" id="vol-skills" placeholder="e.g., Teaching, First Aid, Cooking, Driving" required />
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="vol-location">Location</label>
+                      <input type="text" id="vol-location" placeholder="e.g., North District" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="vol-availability">Availability</label>
+                      <select id="vol-availability" required>
+                        <option value="">Select</option>
+                        <option value="full-time">Full-time</option>
+                        <option value="weekends">Weekends Only</option>
+                        <option value="evenings">Evenings</option>
+                        <option value="flexible">Flexible</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost close-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Register</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== AI MATCHING PAGE ========== -->
+        <section id="page-matching" class="page">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h2>AI-Powered Matching Engine</h2>
+              <p>Gemini AI analyzes skills, location & availability for optimal volunteer-task assignments</p>
+            </div>
+            <button class="btn btn-primary btn-glow" id="run-matching-btn"><i class="fas fa-magic"></i> Run AI Matching</button>
+          </div>
+          <div class="matching-container">
+            <div class="matching-panel glass-card" id="matching-results">
+              <div class="matching-empty-state">
+                <div class="empty-icon"><i class="fas fa-brain"></i></div>
+                <h3>Ready to Match</h3>
+                <p>Click "Run AI Matching" to let Gemini analyze and create optimal volunteer-task assignments</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== AI CHAT PAGE ========== -->
+        <section id="page-ai-chat" class="page">
+          <div class="chat-container">
+            <div class="chat-header glass-card">
+              <div class="chat-header-info">
+                <div class="chat-avatar"><i class="fas fa-robot"></i></div>
+                <div>
+                  <h2>AI Command Center</h2>
+                  <p id="chat-status">Powered by Google Gemini</p>
+                </div>
+              </div>
+              <div class="chat-actions">
+                <button class="btn btn-sm btn-ghost" id="clear-chat"><i class="fas fa-trash"></i> Clear</button>
+              </div>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+              <div class="chat-message ai">
+                <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                <div class="message-content">
+                  <p>👋 Hello! I'm your <strong>ImpactBridge AI Assistant</strong>, powered by Google Gemini. I can help you with:</p>
+                  <ul>
+                    <li>📊 Analyzing community needs data</li>
+                    <li>🤝 Finding optimal volunteer-task matches</li>
+                    <li>📈 Generating impact reports</li>
+                    <li>🎯 Identifying underserved areas</li>
+                  </ul>
+                  <p>Try asking: <em>"What are the most urgent needs right now?"</em></p>
+                </div>
+              </div>
+            </div>
+            <div class="chat-suggestions" id="chat-suggestions">
+              <button class="suggestion-chip" data-query="What are the most urgent community needs right now?">🔥 Urgent needs</button>
+              <button class="suggestion-chip" data-query="Which volunteers are best suited for food distribution?">🍽️ Food volunteers</button>
+              <button class="suggestion-chip" data-query="Generate an impact report for this month">📊 Impact report</button>
+              <button class="suggestion-chip" data-query="Are there any underserved areas that need attention?">🗺️ Underserved areas</button>
+            </div>
+            <div class="chat-input glass-card">
+              <input type="text" id="chat-input" placeholder="Ask Gemini about your community data..." />
+              <button id="chat-send" class="btn btn-primary"><i class="fas fa-paper-plane"></i></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== IMPACT ANALYTICS PAGE ========== -->
+        <section id="page-impact" class="page">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h2>Impact Analytics</h2>
+              <p>Track your organization's social impact and SDG contributions</p>
+            </div>
+            <button class="btn btn-primary" id="generate-report-btn"><i class="fas fa-file-alt"></i> AI Report</button>
+          </div>
+          <div class="impact-stats-grid">
+            <div class="impact-stat glass-card">
+              <div class="impact-stat-icon"><i class="fas fa-clock"></i></div>
+              <h3>12,450</h3>
+              <p>Volunteer Hours</p>
+              <div class="impact-bar"><div class="impact-bar-fill" style="width:85%"></div></div>
+            </div>
+            <div class="impact-stat glass-card">
+              <div class="impact-stat-icon"><i class="fas fa-users"></i></div>
+              <h3>8,230</h3>
+              <p>People Helped</p>
+              <div class="impact-bar"><div class="impact-bar-fill" style="width:72%"></div></div>
+            </div>
+            <div class="impact-stat glass-card">
+              <div class="impact-stat-icon"><i class="fas fa-check-circle"></i></div>
+              <h3>189</h3>
+              <p>Needs Fulfilled</p>
+              <div class="impact-bar"><div class="impact-bar-fill" style="width:68%"></div></div>
+            </div>
+            <div class="impact-stat glass-card">
+              <div class="impact-stat-icon"><i class="fas fa-star"></i></div>
+              <h3>4.8/5</h3>
+              <p>Avg Satisfaction</p>
+              <div class="impact-bar"><div class="impact-bar-fill" style="width:96%"></div></div>
+            </div>
+          </div>
+          <div class="impact-grid">
+            <div class="dashboard-card glass-card" id="impact-chart-card">
+              <div class="card-header"><h2><i class="fas fa-chart-area"></i> Impact Over Time</h2></div>
+              <div class="card-body"><canvas id="impact-chart" height="250"></canvas></div>
+            </div>
+            <div class="dashboard-card glass-card" id="leaderboard-card">
+              <div class="card-header"><h2><i class="fas fa-trophy"></i> Volunteer Leaderboard</h2></div>
+              <div class="card-body" id="leaderboard-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+            <!-- AI Report -->
+            <div class="dashboard-card glass-card full-width" id="ai-report-card">
+              <div class="card-header">
+                <h2><i class="fas fa-robot"></i> AI-Generated Impact Report</h2>
+              </div>
+              <div class="card-body" id="ai-report-content">
+                <div class="ai-report-placeholder">
+                  <i class="fas fa-file-alt"></i>
+                  <p>Click "AI Report" to generate a comprehensive impact analysis powered by Gemini</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/gemini.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
